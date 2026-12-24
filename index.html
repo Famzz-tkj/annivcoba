@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- GANTI: Judul tab browser -->
+<title>Celebrate Our Anniversary</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<!-- GANTI: Judul di layar awal -->
+<h1 id="title">Celebrate Our Anniversary</h1>
+<div id="vig"></div><!-- GANTI: Tulisan tombol keliling ruangan -->
+<button id="tour" onclick="startTour()">Keliling ruangan</button><!-- GANTI: Petunjuk di layar awal -->
+<div id="hint">Ada kejutan untukmu. Ketuk pintunya.</div><div id="toast"></div><div id="fade"></div>
+
+<div class="ov" id="gallery"><button class="x" aria-label="Tutup">✕</button><div id="grid"></div></div>
+<div id="kartu"><div class="k"><div class="s"><div class="foto"></div><div class="judul"></div></div><div class="s belakang"><div class="judul"></div><div class="pesan"></div></div></div></div>
+<div id="big"><img alt="Foto kenangan"></div>
+<div class="ov" id="letter"><button class="x" aria-label="Tutup">✕</button>
+ <div id="stage"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+<!-- =====================================================
+  YANG BOLEH KAMU GANTI ada di bawah ini (tulisan, foto, lagu).
+  Ganti hanya teks di antara tanda kutip. Koma jangan dihapus.
+  Foto: timpa file di folder asset/ dengan nama yang sama.
+====================================================== -->
+<script>
+const CONFIG={
+ // TULISAN DI KUE dan judul di dalam ruangan
+ tulisanKue:"Happy 365 day",
+ judulRuangan:"Happy Anniversary",
+ // MUSIK: taruh file lagu di folder asset/ lalu tulis namanya
+ lagu:"asset/lagu.mp3",
+ // FOTO 12 BULAN: asset/1.jpg sampai asset/12.jpg
+ foto:Array.from({length:12},(_,i)=>`asset/${i+1}.jpg`),
+ // NAMA tiap foto
+ caption:["Bulan 1","Bulan 2","Bulan 3","Bulan 4","Bulan 5","Bulan 6","Bulan 7","Bulan 8","Bulan 9","Bulan 10","Bulan 11","Bulan 12"],
+ // ucapan di balik foto, urut dari bulan 1 sampai 12
+ ucapan:["Bulan pertama kita. Masih malu-malu, tapi aku sudah senang sekali.",
+  "Dua bulan, dan aku makin suka mendengar ceritamu.",
+  "Tiga bulan. Terima kasih sudah sabar sama aku.",
+  "Empat bulan. Hari biasa jadi terasa istimewa kalau ada kamu.",
+  "Lima bulan. Aku suka caramu membuatku tertawa.",
+  "Setengah tahun! Aku masih memilih kamu.",
+  "Tujuh bulan. Kamu tempatku pulang.",
+  "Delapan bulan. Makasih sudah bertahan di hari yang berat.",
+  "Sembilan bulan. Aku bangga sama kamu.",
+  "Sepuluh bulan. Senyummu tetap favoritku.",
+  "Sebelas bulan. Sedikit lagi setahun, Sayang.",
+  "Satu tahun! Semoga masih banyak tahun untuk kita."],
+ // SURAT UCAPAN: judul dan isi
+ surat:{judul:"Happy Anniversary, Sayang",isi:`Sudah 365 hari kita berjalan bersama.
+
+Terima kasih sudah jadi tempatku pulang, tempatku bercerita, dan alasan aku tersenyum.
+
+Semoga masih ada ribuan hari lagi untuk kita.
+
+Dengan cinta,
+Aku`},
+ undangan:{
+  // SAMPUL, judul halaman foto, dan penutup
+  untuk:"Untuk Tuan Putri",
+  judulFoto:"Kita ♥",
+  judulPenutup:"Mau, kan?",
+  salam:"Dengan cinta,<br>Pangeranmu",
+  // DRESSCODE: keterangan dan gambar outfit
+  pria:"Pria: polo maroon, jeans biru tua",
+  wanita:"Wanita: atasan maroon, jeans abu muda, kerudung putih",
+  fotoDresscode:"asset/file_00000000807c92118eef3474593ad638.png",
+  // TEKS sampul, tempat, tanggal, jam
+  judul:"Undangan Anniversary",
+  tempat:"Sudut Kota Coffee & Space",tanggal:"Sabtu, 2 Januari 2027",waktu:"19.00 WIB",
+  // WAKTU hitung mundur (samakan dengan tanggal dan waktu)
+  target:"2027-01-02T19:00:00+07:00", // untuk hitung mundur, samakan dengan tanggal & waktu
+  // FOTO TEMPAT date
+  fotoTempat:"asset/Foto_Tempatt.jpeg",
+  // GAMBAR QR lokasi
+  qr:"asset/qr.png",
+  // RUNDOWN: urutan kegiatan
+  rundown:["Jemput","Photobox","Celebrate Our Anniversary","Makan"],
+  // KALIMAT harapan di halaman penutup
+  harapan:"Aku berharap kamu mau ikut date ini bersamaku. Tidak perlu yang mewah, asal ada kamu, malam itu sudah istimewa. Mau, ya, Sayang?",
+  dresscode:"Kita serasi dalam maroon. Dandan yang cantik ya, Sayang.",
+  // FOTO di halaman "Kita"
+  foto:"asset/12.jpg"}
+};
+/* ======================================================== */
+</script>
+<script src="script.js"></script></body></html>
